@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import React, { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -11,6 +11,10 @@ export default function App() {
   const carRef = useRef<HTMLImageElement>(null);
   const trailRef = useRef<HTMLDivElement>(null);
   const lettersRef = useRef<(HTMLSpanElement | null)[]>([]);
+  const card1Ref = useRef<HTMLDivElement>(null);
+  const card2Ref = useRef<HTMLDivElement>(null);
+  const card3Ref = useRef<HTMLDivElement>(null);
+  const card4Ref = useRef<HTMLDivElement>(null);
 
   const text = "WELCOME ITZFIZZ".split("");
 
@@ -24,6 +28,12 @@ export default function App() {
     const carWidth = 200;
     const endX = window.innerWidth - carWidth;
 
+    // Set initial opacity for cards
+    gsap.set([card1Ref.current, card2Ref.current, card3Ref.current, card4Ref.current], {
+      opacity: 0,
+      y: 20
+    });
+
     gsap.to(car, {
 
       x: endX,
@@ -33,34 +43,94 @@ export default function App() {
         start: "top top",
         end: "bottom top",
         scrub: true,
-        pin: true
-      },
+        pin: true,
+        onUpdate: (self) => {
+          const progress = self.progress;
 
-      onUpdate: () => {
+          const carX = (gsap.getProperty(car, "x") as number) + carWidth / 2;
 
-        const carX = (gsap.getProperty(car, "x") as number) + carWidth / 2;
+          // GREEN STRIP WIDTH
+          gsap.set(trail, {
+            width: carX
+          });
 
-        // GREEN STRIP WIDTH
-        gsap.set(trail, {
-          width: carX
-        });
+          // LETTER REVEAL
+          lettersRef.current.forEach((letter) => {
 
-        // LETTER REVEAL
-        lettersRef.current.forEach((letter) => {
+            if (!letter) return;
 
-          if (!letter) return;
+            const rect = letter.getBoundingClientRect();
+            const letterX = rect.left;
 
-          const rect = letter.getBoundingClientRect();
-          const letterX = rect.left;
+            if (carX >= letterX) {
+              letter.style.opacity = "1";
+            } else {
+              letter.style.opacity = "0";
+            }
 
-          if (carX >= letterX) {
-            letter.style.opacity = "1";
-          } else {
-            letter.style.opacity = "0";
+          });
+
+          // CARD REVEALS BASED ON SCROLL PROGRESS
+          // Card 1 - appears at 25%
+          if (progress >= 0.25 && card1Ref.current) {
+            gsap.to(card1Ref.current, {
+              opacity: 1,
+              y: 0,
+              duration: 0.3
+            });
+          } else if (progress < 0.25 && card1Ref.current) {
+            gsap.to(card1Ref.current, {
+              opacity: 0,
+              y: 20,
+              duration: 0.3
+            });
           }
 
-        });
+          // Card 2 - appears at 50%
+          if (progress >= 0.5 && card2Ref.current) {
+            gsap.to(card2Ref.current, {
+              opacity: 1,
+              y: 0,
+              duration: 0.3
+            });
+          } else if (progress < 0.5 && card2Ref.current) {
+            gsap.to(card2Ref.current, {
+              opacity: 0,
+              y: 20,
+              duration: 0.3
+            });
+          }
 
+          // Card 3 - appears at 75%
+          if (progress >= 0.75 && card3Ref.current) {
+            gsap.to(card3Ref.current, {
+              opacity: 1,
+              y: 0,
+              duration: 0.3
+            });
+          } else if (progress < 0.75 && card3Ref.current) {
+            gsap.to(card3Ref.current, {
+              opacity: 0,
+              y: 20,
+              duration: 0.3
+            });
+          }
+
+          // Card 4 - appears at 100%
+          if (progress >= 0.95 && card4Ref.current) {
+            gsap.to(card4Ref.current, {
+              opacity: 1,
+              y: 0,
+              duration: 0.3
+            });
+          } else if (progress < 0.95 && card4Ref.current) {
+            gsap.to(card4Ref.current, {
+              opacity: 0,
+              y: 20,
+              duration: 0.3
+            });
+          }
+        }
       }
 
     });
@@ -69,18 +139,18 @@ export default function App() {
 
   return (
 
-    <div ref={mainContainer} className="bg-slate-100 overflow-x-hidden">
+    <div ref={mainContainer} className="bg-slate-100 h-[100vh] overflow-x-hidden">
 
-      <section className="relative h-screen w-full flex items-center justify-center">
+      <section className="relative w-full h-screen flex items-center justify-center">
 
         {/* TOP STATS */}
         <div className="absolute top-[15%] w-full max-w-5xl flex justify-between px-10">
-          <StatCard color="bg-[#e4ec5c]" percent="58%" text="Increase in pick up point use" />
-          <StatCard color="bg-[#2d2d2d] text-white" percent="%" text="Increase in pick up point use" />
+          <StatCard ref={card1Ref} color="bg-[#e4ec5c]" percent="58%" text="Increase in pick up point use" />
+          <StatCard ref={card2Ref} color="bg-[#225bd8] text-white" percent="67%" text="Increase in pick up point use" />
         </div>
 
         {/* GREEN ROAD */}
-        <div className="w-full h-[220px] relative overflow-hidden">
+        <div className="w-full h-[200px] relative overflow-hidden">
 
           {/* GREEN STRIP */}
           <div
@@ -90,7 +160,7 @@ export default function App() {
           />
 
           {/* TEXT LETTERS */}
-          <div className="absolute w-full text-center text-[70px] md:text-[140px] font-bold text-black top-[20px] flex justify-center gap-2">
+          <div className="absolute w-full text-[70px] md:text-[140px] font-bold text-black top-[20px] flex justify-center gap-2">
 
             {text.map((char, i) => (
               <span
@@ -109,10 +179,10 @@ export default function App() {
             ref={carRef}
             src="/car.png"
             alt="car"
-            className="absolute left-0 z-10 w-[300px]"
+            className="absolute left-0 z-10 h-[200px] w-auto"
             style={{
-              top: "45%",
-              transform: "translateY(-50%) rotate(-360deg)"
+              top: "50%",
+              transform: "translateY(-50%)"
             }}
           />
 
@@ -120,31 +190,28 @@ export default function App() {
 
         {/* BOTTOM STATS */}
         <div className="absolute bottom-[15%] w-full max-w-5xl flex justify-between px-10">
-          <StatCard color="bg-[#93d9f4]" percent="80%" text="Decreased in customer phone calls" />
-          <StatCard color="bg-[#e07d4c]" percent="80%" text="Decreased in customer phone calls" />
+          <StatCard ref={card3Ref} color="bg-[#93d9f4]" percent="80%" text="Decreased in customer phone calls" />
+          <StatCard ref={card4Ref} color="bg-[#e07d4c]" percent="92%" text="Decreased in customer phone calls" />
         </div>
 
       </section>
 
-      <section className="h-screen bg-white flex items-center justify-center">
-        <p className="text-gray-400">Scroll back up to see the animation</p>
-      </section>
-
     </div>
   );
 }
 
-function StatCard({ color, percent, text }: { color: string, percent: string, text: string }) {
-
-  return (
-
-    <div className={`stat-card ${color} p-6 rounded-md shadow-lg w-[260px]`}>
-
-      <h2 className="text-4xl font-bold mb-2">{percent}</h2>
-
-      <p className="text-sm leading-tight opacity-90">{text}</p>
-
-    </div>
-
-  );
-}
+const StatCard = React.forwardRef<HTMLDivElement, { color: string, percent: string, text: string }>(
+  ({ color, percent, text }, ref) => {
+    return (
+      <div 
+        ref={ref} 
+        className={`stat-card ${color} p-8 rounded-2xl shadow-2xl w-[280px] 
+                    transform transition-all duration-300 hover:scale-105 hover:shadow-3xl
+                    border-2 border-opacity-20 border-black backdrop-blur-sm `}
+      >
+        <h2 className="text-5xl font-extrabold mb-3 tracking-tight">{percent}</h2>
+        <p className="text-base leading-snug opacity-80 font-medium">{text}</p>
+      </div>
+    );
+  }
+);

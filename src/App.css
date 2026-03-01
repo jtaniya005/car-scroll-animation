@@ -8,9 +8,9 @@
 
 body {
   font-family: sans-serif;
-  overflow: hidden;
-  background-color: #121212;
-  color: white;
+  overflow-x: hidden;
+  background-color: #FFFFFF;
+  color: black;
 }
 
 .section {
@@ -89,9 +89,9 @@ body {
 }
 
 #box3 {
-  background: #333;
+  background: #225bd8;
   color: #fff;
-  padding: 30px 30px;
+  padding: 30px 30px !important;
 }
 
 #box4 {
